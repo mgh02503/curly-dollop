@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ストレッチ30秒タイマー</title>
+<style>
+  body {
+    font-family: sans-serif;
+    text-align: center;
+    padding: 30px;
+  }
+  button {
+    font-size: 28px;
+    padding: 15px 40px;
+    margin: 10px;
+  }
+  #time {
+    font-size: 64px;
+    margin: 30px;
+  }
+</style>
+</head>
+<body>
+
+<h1>ストレッチ30秒タイマー</h1>
+
+<div id="time">0秒</div>
+
+<button onclick="startTimer()">開始</button>
+<button onclick="stopTimer()">停止</button>
+
+<p>開始時：ド ／ 10秒：レ ／ 20秒：ミ ／ 30秒：ド</p>
+
+<script>
+let timer = null;
+let sec = 0;
+let audioCtx = null;
+
+function beep(freq, duration=0.25) {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "sine";
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playByTime(sec) {
+  if (sec === 0) {
+    beep(523.25); // ド
+  } else if (sec === 10) {
+    beep(587.33); // レ
+  } else if (sec === 20) {
+    beep(659.25); // ミ
+  } else if (sec === 30) {
+    beep(523.25); // ド
+  }
+}
+
+function startTimer() {
+  if (timer) return;
+
+  sec = 0;
+  document.getElementById("time").textContent = sec + "秒";
+  playByTime(sec);
+
+  timer = setInterval(() => {
+    sec++;
+
+    document.getElementById("time").textContent = sec + "秒";
+    playByTime(sec);
+
+    if (sec >= 30) {
+      sec = 0;
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timer);
+  timer = null;
+}
+</script>
+
+</body>
+</html>
